@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MFS.Identity</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <ProjectReference Include="..\..\..\Shared\MFS.SharedKernel\MFS.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\..\Shared\MFS.Infrastructure.Messaging\MFS.Infrastructure.Messaging.csproj" />
+  </ItemGroup>
+</Project>

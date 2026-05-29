@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>MFS</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 1591: missing XML doc comment (doc file off anyway) -->
+    <!-- NU1903/NU1904: transitive System.Security.Cryptography.Xml 9.0.0 advisory from MassTransit;
+         tracked as a separate dependency-upgrade task — mitigated by targeting net10.0 runtime -->
+    <!-- CS9107: primary-constructor parameter captured in both derived closure and base constructor;
+         intentional in all DbContext classes (tenantContext is the same scoped reference) -->
+    <NoWarn>$(NoWarn);1591;NU1903;NU1904;CS9107</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,137 @@
+version: "3.9"
+
+services:
+
+  # ── API ─────────────────────────────────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: src/Api/MFS.Api/Dockerfile
+    container_name: mfs-api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+    env_file:
+      - .env
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  # ── SQL Server ──────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mfs-sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ./sqlserver/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: >
+        CMD-SHELL /opt/mssql-tools18/bin/sqlcmd
+        -S localhost -U sa -P "YourStrong!Passw0rd"
+        -Q "SELECT 1" -b -No
+        || /opt/mssql-tools/bin/sqlcmd
+        -S localhost -U sa -P "YourStrong!Passw0rd"
+        -Q "SELECT 1" -b
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  # ── RabbitMQ ────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: mfs-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: mfs
+      RABBITMQ_DEFAULT_PASS: mfs_pass
+      RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  # ── Keycloak ─────────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: mfs-keycloak
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: dev-mem
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  # ── Angular Web Admin ───────────────────────────────────
+  web:
+    build:
+      context: ../web/mfs-web
+      dockerfile: Dockerfile
+    container_name: mfs-web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+      - keycloak
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  # ── Seq (log aggregation) ────────────────────────────────
+  seq:
+    image: datalust/seq:latest
+    container_name: mfs-seq
+    ports:
+      - "5341:5341"
+      - "8888:80"       # Seq UI
+    environment:
+      ACCEPT_EULA: Y
+    volumes:
+      - seq-data:/data
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+# ── Volumes ──────────────────────────────────────────────
+volumes:
+  sqlserver-data:
+  rabbitmq-data:
+  seq-data:
+  keycloak-data:
+
+# ── Networks ─────────────────────────────────────────────
+networks:
+  mfs-net:
+    driver: bridge

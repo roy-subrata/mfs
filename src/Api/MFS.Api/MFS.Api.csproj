@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>MFS.Api</AssemblyName>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.Seq" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\MFS.SharedKernel\MFS.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Shared\MFS.Infrastructure.Messaging\MFS.Infrastructure.Messaging.csproj" />
+    <ProjectReference Include="..\..\Shared\MFS.Infrastructure.Persistence\MFS.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\MFS.Identity\MFS.Identity.csproj" />
+    <ProjectReference Include="..\..\Modules\Members\MFS.Members\MFS.Members.csproj" />
+    <ProjectReference Include="..\..\Modules\Loans\MFS.Loans\MFS.Loans.csproj" />
+    <ProjectReference Include="..\..\Modules\Collections\MFS.Collections\MFS.Collections.csproj" />
+    <ProjectReference Include="..\..\Modules\Savings\MFS.Savings\MFS.Savings.csproj" />
+    <ProjectReference Include="..\..\Modules\Accounting\MFS.Accounting\MFS.Accounting.csproj" />
+    <ProjectReference Include="..\..\Modules\Reporting\MFS.Reporting\MFS.Reporting.csproj" />
+  </ItemGroup>
+</Project>

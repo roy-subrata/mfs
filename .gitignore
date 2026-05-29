@@ -1,0 +1,79 @@
+## .NET build artifacts — match anywhere in the tree
+**/bin/
+**/obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+
+## User-specific IDE files
+*.user
+*.suo
+*.userprefs
+.vs/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+## VS Code — keep launch/task/extension config, ignore personal settings
+.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!**/packages/repositories.config
+*.nuspec
+
+## EF Core
+*.dbmdl
+
+## Docker overrides
+docker-compose.override.yml.bak
+
+## Flutter / Dart
+mobile/mfs_mobile/.dart_tool/
+mobile/mfs_mobile/.flutter-plugins
+mobile/mfs_mobile/.flutter-plugins-dependencies
+mobile/mfs_mobile/build/
+mobile/mfs_mobile/.pub-cache/
+mobile/mfs_mobile/.pub/
+mobile/mfs_mobile/.packages
+mobile/mfs_mobile/pubspec.lock
+
+## Node / Web frontend — match node_modules anywhere in the tree
+**/node_modules/
+**/.next/
+**/dist/
+web/.env.local
+
+## Secrets — never commit
+appsettings.Local.json
+appsettings.*.Local.json
+**/*.pfx
+**/*.key
+**/*.p12
+.env
+.env.local
+.env.*.local
+
+## Test results / coverage
+coverage/
+TestResults/
+*.trx
+*.coveragexml
+
+## Claude Code project memory (personal, machine-specific)
+.claude/
+
+## Logs
+*.log
+logs/

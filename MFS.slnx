@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/MFS.Api/MFS.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Accounting/">
+    <Project Path="src/Modules/Accounting/MFS.Accounting/MFS.Accounting.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Collections/">
+    <Project Path="src/Modules/Collections/MFS.Collections/MFS.Collections.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/MFS.Identity/MFS.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Loans/">
+    <Project Path="src/Modules/Loans/MFS.Loans/MFS.Loans.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Members/">
+    <Project Path="src/Modules/Members/MFS.Members/MFS.Members.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reporting/">
+    <Project Path="src/Modules/Reporting/MFS.Reporting/MFS.Reporting.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Savings/">
+    <Project Path="src/Modules/Savings/MFS.Savings/MFS.Savings.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/MFS.Infrastructure.Messaging/MFS.Infrastructure.Messaging.csproj" />
+    <Project Path="src/Shared/MFS.Infrastructure.Persistence/MFS.Infrastructure.Persistence.csproj" />
+    <Project Path="src/Shared/MFS.SharedKernel/MFS.SharedKernel.csproj" />
+  </Folder>
+</Solution>

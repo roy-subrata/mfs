@@ -1,0 +1,100 @@
+version: "3.9"
+
+# Infrastructure only — use this during local development
+# API and Web run locally (dotnet run / ng serve)
+#
+#   cd docker
+#   docker-compose -f docker-compose.infra.yml up -d
+
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mfs-sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      # mssql-tools18 ships with SQL Server 2022 image
+      test: >
+        CMD-SHELL /opt/mssql-tools18/bin/sqlcmd
+        -S 127.0.0.1 -U sa -P "YourStrong!Passw0rd"
+        -Q "SELECT 1" -b -No
+        || /opt/mssql-tools/bin/sqlcmd
+        -S 127.0.0.1 -U sa -P "YourStrong!Passw0rd"
+        -Q "SELECT 1" -b
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: mfs-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: mfs
+      RABBITMQ_DEFAULT_PASS: mfs_pass
+      RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: mfs-keycloak
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      # dev-file (H2 file-based) persists across restarts; dev-mem loses data on idle
+      KC_DB: dev-file
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+  seq:
+    image: datalust/seq:2024.3
+    container_name: mfs-seq
+    ports:
+      - "5341:5341"
+      - "8888:80"
+    environment:
+      ACCEPT_EULA: Y
+    volumes:
+      - seq-data:/data
+    networks:
+      - mfs-net
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  rabbitmq-data:
+  seq-data:
+  keycloak-data:
+
+networks:
+  mfs-net:
+    driver: bridge
